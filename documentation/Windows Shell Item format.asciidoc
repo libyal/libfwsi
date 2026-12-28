@@ -551,7 +551,7 @@ Does not include the 2 bytes of the size itself. 0 if no data +
 | ... | 4 | | [yellow-background]*Unknown*
 | ... | 4 | | [yellow-background]*Unknown*
 | ... | 8 | | [yellow-background]*Unknown timestamp* +
-[yellow-background]*For FTP presumably first access time to the server (access != successfull authentification)* +
+[yellow-background]*For FTP presumably first access time to the server (access != successful authentication)* +
 Contains a FILETIME
 | ... | 4 | | [yellow-background]*Unknown* +
 [yellow-background]*Seen: 0x00000000, 0xffffffff*
@@ -1364,7 +1364,7 @@ Includes the 2 bytes of the size itself
 | 2 | 2 | | [yellow-background]*Unknown* +
 Seen: 0x08, 0x0b, 0x12
 | 4 | 16 | | [yellow-background]*Unknown (empty values)*
-| 20 | 2 | | [yellow-background]*Unknown (ZIP external file attibutes?)*
+| 20 | 2 | | [yellow-background]*Unknown (ZIP external file attributes?)*
 | 22 | 2 | | [yellow-background]*Unknown (ZIP disk number start?)*
 | 24 | 32 | | Last modification time +
 Contains an UTF-16 little-endian string with end-of-string character formatted as "mm/dd/yy  HH:MM" for example "11/26/04  21:00"
@@ -1399,7 +1399,7 @@ Seen: 0x00 (none), 0x08 (DEFLATE)
 | 26 | 2 | | [yellow-background]*Unknown*
 | 28 | 4 | | Checksum (CRC-32) +
 Contains 0 if not available
-| 32 | 2 | | [yellow-background]*Unknown (ZIP external file attibutes?)*
+| 32 | 2 | | [yellow-background]*Unknown (ZIP external file attributes?)*
 | 34 | 2 | | [yellow-background]*Unknown (ZIP disk number start? or flag to control the date and time string?)*
 4+| _If value at offset 34 is "N/A" string_
 | 36 | 8 | "4e 00 2f 00 41 00 00 00" | [yellow-background]*Unknown ("N/A" string)*

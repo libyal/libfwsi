@@ -77,7 +77,7 @@ int libfwsi_error_sprint(
  */
 int libfwsi_error_backtrace_fprint(
      libfwsi_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

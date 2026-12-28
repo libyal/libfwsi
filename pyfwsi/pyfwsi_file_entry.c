@@ -95,7 +95,7 @@ PyGetSetDef pyfwsi_file_entry_object_get_set_definitions[] = {
 	{ "file_attribute_flags",
 	  (getter) pyfwsi_file_entry_get_file_attribute_flags,
 	  (setter) 0,
-	  "The file attibute flags.",
+	  "The file attribute flags.",
 	  NULL },
 
 	{ "name",
