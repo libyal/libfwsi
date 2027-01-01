@@ -1,7 +1,7 @@
 /*
  * Library notification functions test program
  *
- * Copyright (C) 2010-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -23,6 +23,20 @@
 #include <file_stream.h>
 #include <types.h>
 
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
+#if !defined( __USE_GNU )
+#define __USE_GNU
+#define FWSI_TEST_DEFINITION_GNU
+#endif
+
+#include <dlfcn.h>
+
+#if defined( FWSI_TEST_DEFINITION_GNU )
+#undef __USE_GNU
+#undef FWSI_TEST_DEFINITION_GNU
+#endif
+#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
+
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
@@ -31,6 +45,52 @@
 #include "fwsi_test_libfwsi.h"
 #include "fwsi_test_macros.h"
 #include "fwsi_test_unused.h"
+
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) && !defined( LIBFWSI_DLL_IMPORT )
+#define HAVE_FWSI_TEST_FUNCTION_HOOK	1
+#endif
+
+#if defined( HAVE_FWSI_TEST_FUNCTION_HOOK )
+
+static int (*fwsi_test_real_fclose)( FILE * ) = NULL;
+int fwsi_test_fclose_attempts_before_fail     = -1;
+
+/* Custom fclose for testing error cases
+ * Returns 0 if successful or EOF on error
+ */
+int fclose(
+     FILE *stream )
+{
+	int result = 0;
+
+	if( fwsi_test_real_fclose == NULL )
+	{
+		fwsi_test_real_fclose = dlsym(
+		                         RTLD_NEXT,
+		                         "fclose" );
+
+		if( fwsi_test_real_fclose == NULL )
+		{
+			return( EOF );
+		}
+	}
+	if( fwsi_test_fclose_attempts_before_fail == 0 )
+	{
+		fwsi_test_fclose_attempts_before_fail = -1;
+
+		return( EOF );
+	}
+	else if( fwsi_test_fclose_attempts_before_fail > 0 )
+	{
+		fwsi_test_fclose_attempts_before_fail--;
+	}
+	result = fwsi_test_real_fclose(
+	          stream );
+
+	return( result );
+}
+
+#endif /* defined( HAVE_FWSI_TEST_FUNCTION_HOOK ) */
 
 /* Tests the libfwsi_notify_set_verbose function
  * Returns 1 if successful or 0 if not
@@ -70,13 +130,69 @@ int fwsi_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( HAVE_FWSI_TEST_FUNCTION_HOOK )
+
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure */
+	result = libfwsi_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fwsi_test_fclose_attempts_before_fail = 0;
+
+	result = libfwsi_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( fwsi_test_fclose_attempts_before_fail != -1 )
+	{
+		fwsi_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FWSI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWSI_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libfwsi_notify_stream_close(
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( HAVE_FWSI_TEST_FUNCTION_HOOK ) */
 
 	return( 1 );
 
 on_error:
+#if defined( HAVE_FWSI_TEST_FUNCTION_HOOK )
+	fwsi_test_fclose_attempts_before_fail = -1;
+#endif
 	if( error != NULL )
 	{
 		libcerror_error_free(
@@ -175,13 +291,68 @@ int fwsi_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( HAVE_FWSI_TEST_FUNCTION_HOOK )
+
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure */
+	result = libfwsi_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fwsi_test_fclose_attempts_before_fail = 0;
+
+	result = libfwsi_notify_stream_close(
+	          &error );
+
+	if( fwsi_test_fclose_attempts_before_fail != -1 )
+	{
+		fwsi_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		FWSI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWSI_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libfwsi_notify_stream_close(
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( HAVE_FWSI_TEST_FUNCTION_HOOK ) */
 
 	return( 1 );
 
 on_error:
+#if defined( HAVE_FWSI_TEST_FUNCTION_HOOK )
+	fwsi_test_fclose_attempts_before_fail = -1;
+#endif
 	if( error != NULL )
 	{
 		libcerror_error_free(
@@ -207,23 +378,22 @@ int main(
 
 	FWSI_TEST_RUN(
 	 "libfwsi_notify_set_verbose",
-	 fwsi_test_notify_set_verbose )
+	 fwsi_test_notify_set_verbose );
 
 	FWSI_TEST_RUN(
 	 "libfwsi_notify_set_stream",
-	 fwsi_test_notify_set_stream )
+	 fwsi_test_notify_set_stream );
 
 	FWSI_TEST_RUN(
 	 "libfwsi_notify_stream_open",
-	 fwsi_test_notify_stream_open )
+	 fwsi_test_notify_stream_open );
 
 	FWSI_TEST_RUN(
 	 "libfwsi_notify_stream_close",
-	 fwsi_test_notify_stream_close )
+	 fwsi_test_notify_stream_close );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

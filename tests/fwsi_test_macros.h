@@ -1,7 +1,7 @@
 /*
  * Macros for testing
  *
- * Copyright (C) 2010-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -24,6 +24,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
@@ -236,6 +237,15 @@
 	if( value != NULL ) \
 	{ \
 		fprintf( stdout, "%s:%d %s != NULL\n", __FILE__, __LINE__, name ); \
+		goto on_error; \
+	}
+
+#define FWSI_TEST_ASSERT_EQUAL_STRING( name, value, expected_value ) \
+	if( ( value == NULL ) \
+	 || ( memory_compare( value, expected_value, sizeof( expected_value ) - 1 ) != 0 ) \
+	 || ( value[ sizeof( expected_value ) - 1 ] != '\0' ) ) \
+	{ \
+		fprintf( stdout, "%s:%d %s != %s\n", __FILE__, __LINE__, name, expected_value ); \
 		goto on_error; \
 	}
 

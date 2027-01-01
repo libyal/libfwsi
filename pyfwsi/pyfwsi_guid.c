@@ -1,7 +1,7 @@
 /*
  * GUID functions
  *
- * Copyright (C) 2010-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2010-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -112,9 +112,9 @@ PyObject *pyfwsi_string_new_from_guid(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 guid_string,
-			 (Py_ssize_t) 36,
-			 NULL );
+	                 guid_string,
+	                 (Py_ssize_t) 36,
+	                 NULL );
 
 	return( string_object );
 
