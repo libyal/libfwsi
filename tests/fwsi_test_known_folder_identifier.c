@@ -91,11 +91,14 @@ int main(
 	FWSI_TEST_RUN(
 	 "libfwsi_known_folder_identifier_get_name",
 	 fwsi_test_known_folder_identifier_get_name );
-
 #endif
-
 	return( EXIT_SUCCESS );
+
+#if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
 
 on_error:
 	return( EXIT_FAILURE );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 }
+

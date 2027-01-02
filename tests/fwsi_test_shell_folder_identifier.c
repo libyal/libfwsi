@@ -87,15 +87,17 @@ int main(
 	FWSI_TEST_UNREFERENCED_PARAMETER( argv )
 
 #if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
-
 	FWSI_TEST_RUN(
 	 "libfwsi_shell_folder_identifier_get_name",
 	 fwsi_test_shell_folder_identifier_get_name );
-
 #endif
-
 	return( EXIT_SUCCESS );
+
+#if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
 
 on_error:
 	return( EXIT_FAILURE );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 }
+

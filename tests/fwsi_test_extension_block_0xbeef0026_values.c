@@ -237,10 +237,14 @@ int main(
 	 "libfwsi_extension_block_0xbeef0026_values_read_data",
 	 fwsi_test_extension_block_0xbeef0026_values_read_data );
 
-#endif
+#endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
 
+#if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
+
 on_error:
 	return( EXIT_FAILURE );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 }
